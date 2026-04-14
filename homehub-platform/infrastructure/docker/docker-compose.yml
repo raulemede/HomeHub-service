@@ -1,0 +1,121 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: homehub-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-multiple-dbs.sql:/docker-entrypoint-initdb.d/init-multiple-dbs.sql
+
+  api-eureka-server:
+    build:
+      context: ../..
+      dockerfile: services/api-eureka-server/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8761:8761"
+    depends_on:
+      - postgres
+
+  api-gateway:
+    build:
+      context: ../..
+      dockerfile: services/api-gateway/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://api-eureka-server:8761/eureka
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api-eureka-server
+
+  api-identity-service:
+    build:
+      context: ../..
+      dockerfile: services/api-identity-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://api-eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://postgres:5432/homehub_identity
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: change-me-change-me-change-me-change-me
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+      - api-eureka-server
+
+  api-property-service:
+    build:
+      context: ../..
+      dockerfile: services/api-property-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://api-eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://postgres:5432/homehub_property
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres
+      - api-eureka-server
+
+  api-tenant-lease-service:
+    build:
+      context: ../..
+      dockerfile: services/api-tenant-lease-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://api-eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://postgres:5432/homehub_tenant_lease
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8083:8083"
+    depends_on:
+      - postgres
+      - api-eureka-server
+
+  api-billing-service:
+    build:
+      context: ../..
+      dockerfile: services/api-billing-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://api-eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://postgres:5432/homehub_billing
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8084:8084"
+    depends_on:
+      - postgres
+      - api-eureka-server
+
+  api-maintenance-service:
+    build:
+      context: ../..
+      dockerfile: services/api-maintenance-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://api-eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://postgres:5432/homehub_maintenance
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8085:8085"
+    depends_on:
+      - postgres
+      - api-eureka-server
+
+volumes:
+  postgres-data:

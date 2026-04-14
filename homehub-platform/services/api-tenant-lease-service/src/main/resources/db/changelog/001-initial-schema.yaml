@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: tenant-lease-001
+      author: codex
+      changes:
+        - createTable:
+            tableName: tenants
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: full_name, type: VARCHAR(140), constraints: { nullable: false } }
+              - column: { name: email, type: VARCHAR(120) }
+              - column: { name: phone, type: VARCHAR(50) }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: leases
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: tenant_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: unit_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: start_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: end_date, type: DATE }
+              - column: { name: monthly_rent, type: DECIMAL(12,2), constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: tenant_unit_assignments
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: tenant_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: unit_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: assigned_from, type: DATE, constraints: { nullable: false } }
+              - column: { name: assigned_to, type: DATE }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }

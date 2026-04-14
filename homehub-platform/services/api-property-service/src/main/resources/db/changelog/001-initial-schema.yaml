@@ -1,0 +1,99 @@
+databaseChangeLog:
+  - changeSet:
+      id: property-001
+      author: codex
+      changes:
+        - createTable:
+            tableName: owners
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: VARCHAR(120), constraints: { nullable: false } }
+              - column: { name: email, type: VARCHAR(120) }
+              - column: { name: phone, type: VARCHAR(50) }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: properties
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: owner_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: name, type: VARCHAR(140), constraints: { nullable: false } }
+              - column: { name: code, type: VARCHAR(50), constraints: { nullable: false, unique: true } }
+              - column: { name: address_line_1, type: VARCHAR(255) }
+              - column: { name: city, type: VARCHAR(120) }
+              - column: { name: state, type: VARCHAR(80) }
+              - column: { name: postal_code, type: VARCHAR(20) }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: buildings
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: property_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: name, type: VARCHAR(140), constraints: { nullable: false } }
+              - column: { name: code, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: units
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: property_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: building_id, type: UUID }
+              - column: { name: unit_number, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: floor_label, type: VARCHAR(50) }
+              - column: { name: bedroom_count, type: INT }
+              - column: { name: bathroom_count, type: DECIMAL(4,2) }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: property_staff_assignments
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: property_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: staff_user_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: assignment_role, type: VARCHAR(40), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - addForeignKeyConstraint:
+            baseTableName: properties
+            baseColumnNames: owner_id
+            referencedTableName: owners
+            referencedColumnNames: id
+            constraintName: fk_properties_owner
+        - addForeignKeyConstraint:
+            baseTableName: buildings
+            baseColumnNames: property_id
+            referencedTableName: properties
+            referencedColumnNames: id
+            constraintName: fk_buildings_property
+        - addForeignKeyConstraint:
+            baseTableName: units
+            baseColumnNames: property_id
+            referencedTableName: properties
+            referencedColumnNames: id
+            constraintName: fk_units_property
+        - addForeignKeyConstraint:
+            baseTableName: units
+            baseColumnNames: building_id
+            referencedTableName: buildings
+            referencedColumnNames: id
+            constraintName: fk_units_building
+        - addForeignKeyConstraint:
+            baseTableName: property_staff_assignments
+            baseColumnNames: property_id
+            referencedTableName: properties
+            referencedColumnNames: id
+            constraintName: fk_staff_assignments_property

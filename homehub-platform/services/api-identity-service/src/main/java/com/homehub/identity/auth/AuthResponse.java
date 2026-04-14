@@ -1,0 +1,13 @@
+package com.homehub.identity.auth;
+
+import java.util.Set;
+import java.util.UUID;
+
+public record AuthResponse(
+        UUID userId,
+        String email,
+        String fullName,
+        Set<String> roles,
+        String accessToken
+) {
+}
