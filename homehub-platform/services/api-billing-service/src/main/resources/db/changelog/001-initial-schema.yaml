@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: billing-001
+      author: codex
+      changes:
+        - createTable:
+            tableName: invoices
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: tenant_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: invoice_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: due_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: total_amount, type: DECIMAL(12,2), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: invoice_lines
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: invoice_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: description, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: amount, type: DECIMAL(12,2), constraints: { nullable: false } }
+        - createTable:
+            tableName: payments
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: invoice_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: payment_date, type: DATE, constraints: { nullable: false } }
+              - column: { name: amount, type: DECIMAL(12,2), constraints: { nullable: false } }
+              - column: { name: method, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP WITH TIME ZONE, constraints: { nullable: false } }
+              - column: { name: created_by, type: VARCHAR(100) }
+              - column: { name: updated_by, type: VARCHAR(100) }
+        - createTable:
+            tableName: payment_transactions
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: payment_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: provider_reference, type: VARCHAR(120) }
+              - column: { name: gateway_status, type: VARCHAR(30), constraints: { nullable: false } }
